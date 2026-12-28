@@ -1,9 +1,15 @@
+const { rateLimit } = require("express-rate-limit");
 const crypto = require("node:crypto");
 const { base, finish, fail, text } = require("./lib/http.cjs"),
   { hash, token } = require("./lib/store.cjs");
 const ROOM_LIFETIME = 30 * 60000;
 function createApp({ store, now = () => Date.now() }) {
   const app = base();
+  app.post("/api/rooms", rateLimit({
+    windowMs: 60000, limit: 10, keyGenerator: () => "demo-room-starts",
+    standardHeaders: "draft-8", legacyHeaders: false,
+    message: { error: "The demo start limit was reached. Please wait a minute." },
+  }));
   function member(name) {
     const secret = token();
     return {

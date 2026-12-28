@@ -1,6 +1,6 @@
 # Relay Room
 
-[Live demo](https://mango-sea-0c6bba80f.4.azurestaticapps.net)
+[Live demo](https://gsc-relay-room-student-be.azurewebsites.net/)
 
 A small-group video chat recovered from Andres's [`videoCallWebRTC` project](https://github.com/GrimSyntaxCloud/javaScript/tree/master/videoCallWebRTC). Make a room, share a private invitation, join with a display name, mute/unmute, pause/resume the camera, leave, or end the room as host. The free demo supports **up to four participants**.
 
@@ -30,11 +30,22 @@ For persistent local MongoDB, copy `.env.example` to `.env`, use a local develop
 
 ## Free deployment and data
 
-GitHub Actions checks tests, dependency advisories and packaging before deploying to Azure Static Web Apps **Free**. Deployment credentials are in the repository's `azure` environment. Database settings are server-only Azure app settings. Cleanup uses a separate, collection-scoped credential in `DEMO_CLEANUP_MONGODB_URI`.
+The live demo now runs on Azure App Service Free (F1) under Azure for Students,
+with an isolated collection and scoped credential in the shared Cosmos DB Free
+Tier account. Free hosting may take longer to wake after inactivity. No paid
+scaling, subscription upgrade, or resource provisioning is performed by CI.
 
-The app uses an isolated collection in the existing `portfolio-demos` database and shares its existing **400 RU/s** pool. It has no dedicated throughput. The Cosmos free tier, single-region configuration, account throughput cap and subscription spending limit must stay enabled. No subscription upgrade is authorized. If an Azure trial expires, stop rather than converting it to paid service.
+CI checks tests, full and production dependency audits, and the earlier Static
+Web Apps build. It does not deploy. The actual App Service release uses a separate
+runtime overlay and the corresponding Node 22/Linux production dependency tree.
+The existing local server and legacy build are not a standalone release recipe.
+Verify the real entry point, platform PORT binding, static files, and API behavior
+before publishing any update. Keep database settings server-only; never copy
+secrets into source or release notes.
 
-Expiry is enforced by the API at the fixed deadline. Hourly cleanup physically deletes expired visitor documents on the next successful run; new-workspace/room creation also attempts cleanup. GitHub may delay scheduled runs or disable them after inactivity, so physical deletion is not guaranteed to occur at the exact deadline. Cleanup logs counts only and excludes permanent demo records.
+Access expiry is enforced by the API at the fixed deadline. Scheduled GitHub
+cleanup is currently paused, so physical deletion by a fixed deadline is not
+guaranteed. Use fictional data only.
 
 ## Design and accessibility
 
@@ -46,4 +57,4 @@ Original CSS, SVG and native Web Animations keep the animation layer dependency-
 
 Original learning project: Andres Macias. Modernization, design and security implementation developed with AI assistance. Real calls require HTTPS (localhost is allowed by browsers) and camera/microphone consent. The app does not record, but it cannot prevent participants from using independent recording tools.
 
-The app carries its private bearer credential in `X-Demo-Authorization`, because the Azure Static Web Apps gateway reserves the standard `Authorization` header. The value is still validated and hashed by the server; it is never a database credential.
+The app carries its private bearer credential in `X-Demo-Authorization`, to preserve compatibility with the former Static Web Apps deployment. The value is still validated and hashed by the server; it is never a database credential.
